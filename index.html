@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#065f46">
+  <meta name="description" content="Aplikasi Doa Harian - Kumpulan lengkap doa sehari-hari yang dapat diakses offline">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Doa Harian">
+  <link rel="apple-touch-icon" href="https://iili.io/q74IbX2.png">
+  <link rel="icon" type="image/png" href="https://iili.io/q74IbX2.png">
+  <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Doa Harian%22,%22short_name%22:%22Doa Harian%22,%22description%22:%22Aplikasi Doa Harian - Kumpulan lengkap doa sehari-hari%22,%22start_url%22:%22/%22,%22scope%22:%22/%22,%22display%22:%22standalone%22,%22orientation%22:%22portrait-primary%22,%22background_color%22:%22%23ffffff%22,%22theme_color%22:%22%23065f46%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23065f46' width='192' height='192'/><text x='96' y='110' font-size='100' fill='white' text-anchor='middle' dominant-baseline='middle'></text></svg>%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any%22},{%22src%22:%22data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect fill='%23065f46' width='512' height='512'/><text x='256' y='310' font-size='280' fill='white' text-anchor='middle' dominant-baseline='middle'></text></svg>%22,%22sizes%22:%22512x512%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any%22}],%22categories%22:[%22lifestyle%22,%22productivity%22],%22screenshots%22:[{%22src%22:%22data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 540 720'><rect fill='%23f0fdf4' width='540' height='720'/><rect fill='%23065f46' width='540' height='120'/><text x='270' y='70' font-size='40' fill='white' text-anchor='middle' font-weight='bold'>Doa Harian</text></svg>%22,%22sizes%22:%22540x720%22,%22type%22:%22image/svg+xml%22,%22form_factor%22:%22narrow%22}]}">
+  <title>Doa Harian</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    /* Scrollbar untuk tab kategori */
+    .scrollbar-hide::-webkit-scrollbar {
+      height: 4px;
+    }
+    .scrollbar-hide::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .scrollbar-hide::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 4px;
+    }
+    .scrollbar-hide::-webkit-scrollbar-thumb:hover {
+      background: #9ca3af;
+    }
+
+    .arabic-text {
+      font-family: 'Amiri', serif;
+      direction: rtl;
+      line-height: 2.2;
+    }
+    .card-hover {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .pattern-bg {
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2310b981' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .modal-enter {
+      animation: modalFadeIn 0.3s ease-out;
+    }
+    @keyframes modalFadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .pulse-gentle {
+      animation: pulseGentle 2s infinite;
+    }
+    @keyframes pulseGentle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    @keyframes slideDown {
+      from {
+        transform: translateY(-100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    @keyframes slideProgress {
+      0% { width: 100%; }
+      100% { width: 0%; }
+    }
+    @keyframes bounceIn {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 20px);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+    .animate-slide-down {
+      animation: slideDown 0.4s ease-out;
+    }
+    .animate-bounce-in {
+      animation: bounceIn 0.3s ease-out;
+    }
+    
+    /* Responsif media queries */
+    @media (max-width: 640px) {
+      .modal-content {
+        max-height: 90vh;
+      }
+    }
+    
+    /* Prevent layout shift */
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script>
+    // Register Service Worker untuk PWA
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        const CACHE_NAME = 'doa-harian-v1';
+        const urlsToCache = ['/'];
+
+        self.addEventListener('install', event => {
+          event.waitUntil(
+            caches.open(CACHE_NAME).then(cache => {
+              return cache.addAll(urlsToCache).catch(() => {});
+            })
+          );
+          self.skipWaiting();
+        });
+
+        self.addEventListener('activate', event => {
+          event.waitUntil(
+            caches.keys().then(cacheNames => {
+              return Promise.all(
+                cacheNames.map(cacheName => {
+                  if (cacheName !== CACHE_NAME) {
+                    return caches.delete(cacheName);
+                  }
+                })
+              );
+            })
+          );
+          self.clients.claim();
+        });
+
+        self.addEventListener('fetch', event => {
+          if (event.request.method !== 'GET') return;
+          
+          event.respondWith(
+            caches.match(event.request).then(response => {
+              if (response) return response;
+              
+              return fetch(event.request).then(response => {
+                if (!response || response.status !== 200 || response.type === 'error') {
+                  return response;
+                }
+                
+                const responseToCache = response.clone();
+                caches.open(CACHE_NAME).then(cache => {
+                  cache.put(event.request, responseToCache);
+                });
+                
+                return response;
+              }).catch(() => {
+                return caches.match(event.request);
+              });
+            })
+          );
+        });
+      `;
+
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(blob);
+      
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+  </script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto pattern-bg" style="background-color: #f0fdf4;">
+   <!-- PWA Install Prompt -->
+   <div id="install-prompt" class="fixed top-0 left-0 right-0 z-50 hidden animate-slide-down" style="background: linear-gradient(135deg, #065f46 0%, #047857 100%); backdrop-filter: blur(10px);">
+    <div class="w-full px-3 sm:px-4 py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
+     <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+      <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center flex-shrink-0 text-base sm:text-lg" style="background: rgba(255,255,255,0.2);">
+       
+      </div>
+      <div class="min-w-0">
+       <p class="text-white font-semibold text-xs sm:text-sm leading-tight" style="font-family: 'Poppins', sans-serif;">Pasang Aplikasi</p>
+       <p class="text-emerald-100 text-xs leading-tight">Akses offline</p>
+      </div>
+     </div>
+     <div class="flex gap-2 flex-shrink-0 w-full sm:w-auto">
+      <button id="install-btn" class="flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg font-medium text-xs sm:text-sm transition-all hover:scale-105 active:scale-95" style="background: rgba(255,255,255,0.25); color: white; font-family: 'Poppins', sans-serif;"> Pasang </button> <button id="dismiss-btn" class="flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg font-medium text-xs sm:text-sm text-emerald-100 hover:text-white transition-all" style="font-family: 'Poppins', sans-serif;"> Tutup </button>
+     </div>
+    </div>
+    <div class="w-full h-1 bg-emerald-300" id="install-progress" style="animation: slideProgress 3s ease-in-out forwards;"></div>
+   </div><!-- Status Toast -->
+   <div id="toast" class="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 hidden animate-bounce-in px-4 sm:px-6 py-2 sm:py-3 rounded-full text-white text-xs sm:text-sm font-medium" style="background: rgba(16, 185, 129, 0.95); backdrop-filter: blur(10px); font-family: 'Poppins', sans-serif;"></div><!-- Header -->
+   <header class="sticky top-0 z-40" style="background: linear-gradient(135deg, #065f46 0%, #047857 50%, #059669 100%);">
+    <div class="w-full px-3 sm:px-4 py-4 sm:py-5">
+     <div class="max-w-4xl mx-auto">
+      <div class="flex items-center justify-between mb-3 sm:mb-4">
+       <div class="flex items-center gap-2 sm:gap-3 flex-1 min-w-0"><img src="https://iili.io/q74IbX2.png" alt="Doa Harian Logo" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl shadow-lg flex-shrink-0" loading="lazy" onerror="console.error('Logo failed to load:', this.src); this.style.background='#065f46'; this.alt='Aplikasi Doa';">
+        <div class="min-w-0">
+         <h1 id="app-title" class="text-base sm:text-xl md:text-2xl font-bold text-white truncate" style="font-family: 'Poppins', sans-serif;">Doa Harian</h1>
+         <p id="welcome-text" class="text-emerald-100 text-xs sm:text-sm truncate">Kumpulan doa sehari-hari</p>
+        </div>
+       </div><button id="search-toggle" class="p-2 sm:p-3 rounded-lg sm:rounded-xl transition-all hover:scale-105 flex-shrink-0" style="background: rgba(255,255,255,0.15);">
+        <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg></button>
+      </div><!-- Search Bar -->
+      <div id="search-container" class="hidden">
+       <div class="relative">
+        <input type="text" id="search-input" placeholder="Cari doa..." class="w-full px-3 sm:px-4 py-2 sm:py-3 pl-9 sm:pl-11 rounded-lg sm:rounded-xl border-0 focus:ring-2 focus:ring-emerald-300 outline-none text-xs sm:text-sm text-gray-700" style="background: rgba(255,255,255,0.95);">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+       </div>
+      </div>
+     </div>
+    </div>
+   </header><!-- Category Tabs -->
+   <div class="sticky top-16 sm:top-20 z-30 bg-white/80 backdrop-blur-md border-b border-emerald-100 w-full">
+    <div class="w-full px-3 sm:px-4">
+     <div class="max-w-4xl mx-auto">
+      <div class="flex gap-1 sm:gap-2 py-2 sm:py-3 overflow-x-auto scrollbar-hide" style="scroll-behavior: smooth;">
+       <button class="category-tab active px-2.5 sm:px-3 md:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-all" data-category="all" style="font-family: 'Poppins', sans-serif;">  Semua </button> <button class="category-tab px-2.5 sm:px-3 md:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-all" data-category="pagi" style="font-family: 'Poppins', sans-serif;">  Pagi </button> <button class="category-tab px-2.5 sm:px-3 md:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-all" data-category="sore" style="font-family: 'Poppins', sans-serif;">  Sore/Malam </button> <button class="category-tab px-2.5 sm:px-3 md:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-all" data-category="makan" style="font-family: 'Poppins', sans-serif;">  Makan </button> <button class="category-tab px-2.5 sm:px-3 md:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-all" data-category="aktivitas" style="font-family: 'Poppins', sans-serif;">  Aktivitas </button> <button class="category-tab px-2.5 sm:px-3 md:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap transition-all" data-category="ibadah" style="font-family: 'Poppins', sans-serif;">  Ibadah </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Main Content -->
+   <main class="w-full px-3 sm:px-4 py-4 sm:py-6">
+    <div class="max-w-4xl mx-auto">
+     <div id="doa-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+      <!-- Cards will be rendered here -->
+     </div><!-- Empty State with Suggestions -->
+     <div id="empty-state" class="hidden text-center py-8 sm:py-12">
+      <div class="w-14 h-14 sm:w-20 sm:h-20 mx-auto mb-3 sm:mb-4 rounded-full flex items-center justify-center" style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);">
+       <svg class="w-7 h-7 sm:w-10 sm:h-10 text-emerald-600" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+       </svg>
+      </div>
+      <h3 class="text-base sm:text-lg md:text-xl font-semibold text-gray-700 mb-2" style="font-family: 'Poppins', sans-serif;">Doa tidak ditemukan</h3>
+      <p class="text-xs sm:text-sm text-gray-500 mb-6">Coba kata kunci lain</p><!-- Suggestions -->
+      <div id="suggestions-container" class="mt-6 pt-6 border-t border-emerald-100">
+       <p class="text-xs sm:text-sm font-semibold text-gray-600 mb-4" style="font-family: 'Poppins', sans-serif;"> Doa yang mungkin Anda cari:</p>
+       <div id="suggestions-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        <!-- Suggestions will be rendered here -->
+       </div>
+      </div>
+     </div>
+    </div>
+   </main><!-- Modal -->
+   <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" style="background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);">
+    <div id="modal-content" class="bg-white rounded-2xl sm:rounded-3xl w-full max-w-lg max-h-[85vh] sm:max-h-[90vh] overflow-hidden shadow-2xl modal-enter modal-content">
+     <div class="sticky top-0 z-10 px-4 sm:px-6 py-3 sm:py-4 border-b border-emerald-100" style="background: linear-gradient(135deg, #065f46 0%, #059669 100%);">
+      <div class="flex items-center justify-between gap-3">
+       <h2 id="modal-title" class="text-base sm:text-lg font-bold text-white truncate" style="font-family: 'Poppins', sans-serif;"></h2><button id="modal-close" class="p-2 rounded-lg transition-all hover:scale-110 flex-shrink-0" style="background: rgba(255,255,255,0.2);">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24">
+         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg></button>
+      </div>
+     </div>
+     <div class="p-4 sm:p-6 overflow-y-auto" style="max-height: calc(85vh - 70px);">
+      <div id="modal-arabic" class="arabic-text text-lg sm:text-2xl md:text-3xl text-gray-800 text-center mb-4 sm:mb-6 p-3 sm:p-4 rounded-xl sm:rounded-2xl" style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);"></div>
+      <div class="space-y-3 sm:space-y-4">
+       <div>
+        <h4 class="text-xs sm:text-sm font-semibold text-emerald-700 mb-2 flex items-center gap-2" style="font-family: 'Poppins', sans-serif;"><span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-100 flex items-center justify-center text-xs flex-shrink-0"></span> Latin</h4>
+        <p id="modal-latin" class="text-xs sm:text-sm text-gray-600 italic leading-relaxed"></p>
+       </div>
+       <div>
+        <h4 class="text-xs sm:text-sm font-semibold text-emerald-700 mb-2 flex items-center gap-2" style="font-family: 'Poppins', sans-serif;"><span class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-100 flex items-center justify-center text-xs flex-shrink-0"></span> Arti</h4>
+        <p id="modal-meaning" class="text-xs sm:text-sm text-gray-700 leading-relaxed"></p>
+       </div>
+       <div id="modal-source-container" class="pt-3 sm:pt-4 border-t border-gray-100">
+        <p id="modal-source" class="text-xs text-gray-500 italic"></p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Footer -->
+   <footer class="mt-8 py-4 sm:py-6 text-center border-t border-emerald-100 bg-white/50">
+    <p class="text-xs sm:text-sm text-gray-500" style="font-family: 'Poppins', sans-serif;"> Semoga doa-doa ini membawa berkah </p>
+   </footer>
+  </div>
+  <script>
+    const defaultConfig = {
+      app_title: 'Doa Harian',
+      welcome_text: 'Kumpulan doa sehari-hari',
+      primary_color: '#065f46',
+      secondary_color: '#ffffff',
+      text_color: '#374151',
+      accent_color: '#10b981',
+      card_color: '#ffffff',
+      font_family: 'Poppins',
+      font_size: 16
+    };
+
+    const doaData = [
+      {
+        id: 1,
+        title: "Doa Bangun Tidur",
+        category: "pagi",
+        emoji: "",
+        arabic: "        ",
+        latin: "Alhamdulillahilladzi ahyana ba'da ma amatana wa ilaihin nusyur",
+        meaning: "Segala puji bagi Allah yang telah menghidupkan kami setelah mematikan kami, dan kepada-Nya kami akan dibangkitkan.",
+        source: "HR. Bukhari"
+      },
+      {
+        id: 2,
+        title: "Doa Masuk Kamar Mandi",
+        category: "aktivitas",
+        emoji: "",
+        arabic: "     ",
+        latin: "Allahumma inni a'udzubika minal khubutsi wal khabaits",
+        meaning: "Ya Allah, sesungguhnya aku berlindung kepada-Mu dari godaan setan laki-laki dan setan perempuan.",
+        source: "HR. Bukhari & Muslim"
+      },
+      {
+        id: 3,
+        title: "Doa Keluar Kamar Mandi",
+        category: "aktivitas",
+        emoji: "",
+        arabic: "",
+        latin: "Ghufranaka",
+        meaning: "Aku memohon ampunan-Mu.",
+        source: "HR. Abu Dawud & Tirmidzi"
+      },
+      {
+        id: 4,
+        title: "Doa Bercermin",
+        category: "aktivitas",
+        emoji: "",
+        arabic: "     ",
+        latin: "Allahumma anta hassanta khalqi fahassin khuluqi",
+        meaning: "Ya Allah, sebagaimana Engkau telah memperindah kejadianku, maka perindah pula akhlakku.",
+        source: "HR. Ahmad"
+      },
+      {
+        id: 5,
+        title: "Doa Memakai Pakaian",
+        category: "aktivitas",
+        emoji: "",
+        arabic: "            ",
+        latin: "Alhamdulillahilladzi kasani hadza ats-tsauba wa razaqanihi min ghairi haulin minni wa la quwwah",
+        meaning: "Segala puji bagi Allah yang telah memberiku pakaian ini dan memberikan rezeki padaku tanpa daya dan kekuatan dariku.",
+        source: "HR. Abu Dawud & Tirmidzi"
+      },
+      {
+        id: 6,
+        title: "Doa Keluar Rumah",
+        category: "aktivitas",
+        emoji: "",
+        arabic: "          ",
+        latin: "Bismillahi tawakkaltu 'alallahi wa la haula wa la quwwata illa billah",
+        meaning: "Dengan nama Allah, aku bertawakal kepada Allah. Tidak ada daya dan kekuatan kecuali dengan pertolongan Allah.",
+        source: "HR. Abu Dawud & Tirmidzi"
+      },
+      {
+        id: 7,
+        title: "Doa Masuk Rumah",
+        category: "aktivitas",
+        emoji: "",
+        arabic: "         ",
+        latin: "Bismillahi walajna wa bismillahi kharajna wa 'alallahi rabbina tawakkalna",
+        meaning: "Dengan nama Allah kami masuk, dengan nama Allah kami keluar, dan kepada Allah Tuhan kami, kami bertawakal.",
+        source: "HR. Abu Dawud"
+      },
+      {
+        id: 8,
+        title: "Doa Sebelum Makan",
+        category: "makan",
+        emoji: "",
+        arabic: "    ",
+        latin: "Bismillahi wa 'ala barakatillah",
+        meaning: "Dengan nama Allah dan dengan berkah Allah.",
+        source: "HR. Abu Dawud"
+      },
+      {
+        id: 9,
+        title: "Doa Sesudah Makan",
+        category: "makan",
+        emoji: "",
+        arabic: "       ",
+        latin: "Alhamdulillahilladzi ath'amana wa saqana wa ja'alana minal muslimin",
+        meaning: "Segala puji bagi Allah yang telah memberi kami makan dan minum, serta menjadikan kami termasuk orang-orang Muslim.",
+        source: "HR. Abu Dawud & Tirmidzi"
+      },
+      {
+        id: 10,
+        title: "Doa Sebelum Tidur",
+        category: "sore",
+        emoji: "",
+        arabic: "   ",
+        latin: "Bismikallahumma amutu wa ahya",
+        meaning: "Dengan nama-Mu ya Allah aku mati dan aku hidup.",
+        source: "HR. Bukhari"
+      },
+      {
+        id: 11,
+        title: "Doa Masuk Masjid",
+        category: "ibadah",
+        emoji: "",
+        arabic: "    ",
+        latin: "Allahummaftah li abwaba rahmatik",
+        meaning: "Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu.",
+        source: "HR. Muslim"
+      },
+      {
+        id: 12,
+        title: "Doa Keluar Masjid",
+        category: "ibadah",
+        emoji: "",
+        arabic: "    ",
+        latin: "Allahumma inni as-aluka min fadlik",
+        meaning: "Ya Allah, sesungguhnya aku memohon karunia-Mu.",
+        source: "HR. Muslim"
+      },
+      {
+        id: 13,
+        title: "Doa Ketika Hujan",
+        category: "aktivitas",
+        emoji: "",
+        arabic: "  ",
+        latin: "Allahumma shayyiban nafi'an",
+        meaning: "Ya Allah, turunkanlah hujan yang bermanfaat.",
+        source: "HR. Bukhari"
+      },
+      {
+        id: 14,
+        title: "Doa Naik Kendaraan",
+        category: "aktivitas",
+        emoji: "",
+        arabic: "            ",
+        latin: "Subhanalladzi sakhkhara lana hadza wa ma kunna lahu muqrinin wa inna ila rabbina lamunqalibun",
+        meaning: "Maha Suci Allah yang telah menundukkan semua ini untuk kami, padahal kami sebelumnya tidak mampu menguasainya. Dan sesungguhnya kami akan kembali kepada Tuhan kami.",
+        source: "QS. Az-Zukhruf: 13-14"
+      },
+      {
+        id: 15,
+        title: "Doa Pagi Hari",
+        category: "pagi",
+        emoji: "",
+        arabic: "     ",
+        latin: "Ashbahna wa ashbahal mulku lillahi walhamdulillah",
+        meaning: "Kami memasuki waktu pagi dan kerajaan hanya milik Allah, dan segala puji bagi Allah.",
+        source: "HR. Abu Dawud"
+      },
+      {
+        id: 16,
+        title: "Doa Sore Hari",
+        category: "sore",
+        emoji: "",
+        arabic: "     ",
+        latin: "Amsaina wa amsal mulku lillahi walhamdulillah",
+        meaning: "Kami memasuki waktu sore dan kerajaan hanya milik Allah, dan segala puji bagi Allah.",
+        source: "HR. Abu Dawud"
+      },
+      {
+        id: 17,
+        title: "Doa Sebelum Belajar",
+        category: "aktivitas",
+        emoji: "",
+        arabic: "    ",
+        latin: "Rabbi zidni 'ilman warzuqni fahman",
+        meaning: "Ya Tuhanku, tambahkanlah ilmu kepadaku dan berikanlah aku pemahaman.",
+        source: "QS. Thaha: 114"
+      },
+      {
+        id: 18,
+        title: "Doa Setelah Adzan",
+        category: "ibadah",
+        emoji: "",
+        arabic: "               ",
+        latin: "Allahumma rabba hadzihid da'watit tammah, was shalatil qa'imah, ati Muhammadanil wasilata wal fadhilah, wab'atshu maqamam mahmudanil ladzi wa'adtah",
+        meaning: "Ya Allah, Tuhan Pemilik seruan yang sempurna ini dan shalat yang akan didirikan, berikanlah kepada Muhammad wasilah dan keutamaan, dan bangkitkanlah ia pada kedudukan yang terpuji yang telah Engkau janjikan.",
+        source: "HR. Bukhari"
+      },
+      {
+        id: 19,
+        title: "Doa Mohon Ampunan",
+        category: "ibadah",
+        emoji: "",
+        arabic: "        ",
+        latin: "Rabbighfir li wa tub 'alayya innaka antat tawwabul ghafur",
+        meaning: "Ya Tuhanku, ampunilah aku dan terimalah taubatku. Sesungguhnya Engkau Maha Penerima taubat lagi Maha Pengampun.",
+        source: "HR. Abu Dawud & Tirmidzi"
+      },
+      {
+        id: 20,
+        title: "Doa Untuk Kedua Orang Tua",
+        category: "ibadah",
+        emoji: "",
+        arabic: "    ",
+        latin: "Rabbirhamhuma kama rabbayani shaghira",
+        meaning: "Ya Tuhanku, sayangilah keduanya sebagaimana mereka menyayangiku di waktu kecil.",
+        source: "QS. Al-Isra: 24"
+      },
+      {
+        id: 21,
+        title: "Doa Minum Susu",
+        category: "makan",
+        emoji: "",
+        arabic: "     ",
+        latin: "Allahumma barik lana fihi wa zidna minhu",
+        meaning: "Ya Allah, berkahilah kami dalam rezeki ini dan tambahkanlah untuk kami.",
+        source: "HR. Tirmidzi"
+      },
+      {
+        id: 22,
+        title: "Doa Berbuka Puasa",
+        category: "makan",
+        emoji: "",
+        arabic: "        ",
+        latin: "Dzahabazh zhama'u wabtallatil 'uruqu wa tsabatal ajru insya Allah",
+        meaning: "Telah hilang dahaga, urat-urat telah basah, dan pahala telah ditetapkan insya Allah.",
+        source: "HR. Abu Dawud"
+      },
+      {
+        id: 23,
+        title: "Doa Menjenguk Orang Sakit",
+        category: "aktivitas",
+        emoji: "",
+        arabic: "               ",
+        latin: "Allahumma rabban nas, adzhibil ba'sa, isyfihi wa antasy syafi, la syifa'a illa syifa'uka, syifa'an la yughadiru saqama",
+        meaning: "Ya Allah Tuhan manusia, hilangkanlah penyakit, sembuhkanlah dia, Engkaulah Yang Maha Menyembuhkan, tidak ada kesembuhan kecuali kesembuhan dari-Mu, kesembuhan yang tidak meninggalkan penyakit.",
+        source: "HR. Bukhari & Muslim"
+      },
+      {
+        id: 24,
+        title: "Doa Ketika Bersin",
+        category: "aktivitas",
+        emoji: "",
+        arabic: " ",
+        latin: "Alhamdulillah",
+        meaning: "Segala puji bagi Allah.",
+        source: "HR. Bukhari"
+      }
+    ];
+
+    let currentCategory = 'all';
+    let searchQuery = '';
+
+    function renderDoaCards(config) {
+      const grid = document.getElementById('doa-grid');
+      const emptyState = document.getElementById('empty-state');
+      
+      let filteredDoa = doaData;
+      
+      if (currentCategory !== 'all') {
+        filteredDoa = filteredDoa.filter(doa => doa.category === currentCategory);
+      }
+      
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        filteredDoa = filteredDoa.filter(doa => 
+          doa.title.toLowerCase().includes(query) ||
+          doa.meaning.toLowerCase().includes(query) ||
+          doa.latin.toLowerCase().includes(query)
+        );
+      }
+      
+      if (filteredDoa.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        
+        // Show suggestions
+        const suggestionsGrid = document.getElementById('suggestions-grid');
+        let suggestions = [];
+        
+        if (searchQuery) {
+          // Get random doa from all data as suggestions
+          suggestions = doaData.sort(() => Math.random() - 0.5).slice(0, 3);
+        } else if (currentCategory !== 'all') {
+          // If filtering by category but no results, suggest other categories
+          const otherCategories = ['pagi', 'sore', 'makan', 'aktivitas', 'ibadah'].filter(cat => cat !== currentCategory);
+          suggestions = doaData.filter(doa => otherCategories.includes(doa.category)).sort(() => Math.random() - 0.5).slice(0, 3);
+        } else {
+          suggestions = doaData.sort(() => Math.random() - 0.5).slice(0, 3);
+        }
+        
+        suggestionsGrid.innerHTML = suggestions.map(doa => `
+          <div class="bg-white rounded-lg sm:rounded-xl p-3 sm:p-4 cursor-pointer shadow-sm border border-emerald-50 hover:shadow-md hover:border-emerald-200 transition-all hover:scale-105"
+               onclick="openModal(${doa.id})"
+               style="background: ${config.card_color || defaultConfig.card_color};">
+            <div class="flex items-start gap-2 sm:gap-3">
+              <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center text-sm sm:text-base flex-shrink-0" style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);">
+                ${doa.emoji}
+              </div>
+              <div class="flex-1 min-w-0">
+                <h4 class="font-semibold text-xs sm:text-sm text-gray-800 truncate" style="font-family: '${config.font_family || defaultConfig.font_family}', sans-serif;">${doa.title}</h4>
+                <p class="text-xs text-gray-500 mt-1">${doa.meaning.substring(0, 50)}...</p>
+              </div>
+            </div>
+          </div>
+        `).join('');
+        
+        return;
+      }
+      
+      emptyState.classList.add('hidden');
+      
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const cardColor = config.card_color || defaultConfig.card_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const accentColor = config.accent_color || defaultConfig.accent_color;
+      
+      grid.innerHTML = filteredDoa.map((doa, index) => `
+        <div class="card-hover bg-white rounded-lg sm:rounded-xl p-3 sm:p-4 cursor-pointer shadow-sm border border-emerald-50 hover:shadow-lg hover:border-emerald-200" 
+             onclick="openModal(${doa.id})"
+             style="background: ${cardColor}; animation: fadeInUp 0.4s ease-out ${index * 0.05}s both;">
+          <div class="flex items-start gap-2 sm:gap-3">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center text-base sm:text-lg flex-shrink-0" style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);">
+              ${doa.emoji}
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="font-semibold text-xs sm:text-sm text-gray-800 mb-1 truncate" style="font-family: '${fontFamily}', sans-serif; color: ${textColor};">${doa.title}</h3>
+              <p class="arabic-text text-sm sm:text-base text-gray-600 line-clamp-1 mb-2">${doa.arabic.substring(0, 40)}...</p>
+              <span class="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full" style="background: ${accentColor}20; color: ${accentColor};">
+                ${getCategoryLabel(doa.category)}
+              </span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes fadeInUp {
+          from {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+      `;
+      if (!document.querySelector('style[data-animation]')) {
+        style.setAttribute('data-animation', 'true');
+        document.head.appendChild(style);
+      }
+    }
+
+    function getCategoryLabel(category) {
+      const labels = {
+        pagi: ' Pagi',
+        sore: ' Sore/Malam',
+        makan: ' Makan',
+        aktivitas: ' Aktivitas',
+        ibadah: ' Ibadah'
+      };
+      return labels[category] || category;
+    }
+
+    function openModal(id) {
+      const doa = doaData.find(d => d.id === id);
+      if (!doa) return;
+      
+      document.getElementById('modal-title').textContent = doa.title;
+      document.getElementById('modal-arabic').textContent = doa.arabic;
+      document.getElementById('modal-latin').textContent = doa.latin;
+      document.getElementById('modal-meaning').textContent = doa.meaning;
+      document.getElementById('modal-source').textContent = `Sumber: ${doa.source}`;
+      
+      document.getElementById('modal-overlay').classList.remove('hidden');
+      document.getElementById('modal-overlay').classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+      document.getElementById('modal-overlay').classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function updateCategoryTabs(config) {
+      const tabs = document.querySelectorAll('.category-tab');
+      const accentColor = config.accent_color || defaultConfig.accent_color;
+      
+      tabs.forEach(tab => {
+        if (tab.dataset.category === currentCategory) {
+          tab.style.background = accentColor;
+          tab.style.color = '#ffffff';
+        } else {
+          tab.style.background = '#f3f4f6';
+          tab.style.color = '#4b5563';
+        }
+      });
+    }
+
+    async function onConfigChange(config) {
+      const appTitle = document.getElementById('app-title');
+      const welcomeText = document.getElementById('welcome-text');
+      
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const fontSize = config.font_size || defaultConfig.font_size;
+      const primaryColor = config.primary_color || defaultConfig.primary_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      appTitle.textContent = config.app_title || defaultConfig.app_title;
+      appTitle.style.fontFamily = `'${fontFamily}', sans-serif`;
+      appTitle.style.fontSize = `${fontSize * 1.5}px`;
+      
+      welcomeText.textContent = config.welcome_text || defaultConfig.welcome_text;
+      welcomeText.style.fontFamily = `'${fontFamily}', sans-serif`;
+      welcomeText.style.fontSize = `${fontSize * 0.875}px`;
+      
+      renderDoaCards(config);
+      updateCategoryTabs(config);
+    }
+
+    // Event Listeners
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('modal-overlay')) {
+        closeModal();
+      }
+    });
+
+    document.getElementById('search-toggle').addEventListener('click', () => {
+      const container = document.getElementById('search-container');
+      container.classList.toggle('hidden');
+      if (!container.classList.contains('hidden')) {
+        document.getElementById('search-input').focus();
+      }
+    });
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+      renderDoaCards(config);
+    });
+
+    document.querySelectorAll('.category-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        currentCategory = tab.dataset.category;
+        const config = window.elementSdk ? window.elementSdk.config : defaultConfig;
+        updateCategoryTabs(config);
+        renderDoaCards(config);
+      });
+    });
+
+    // Initialize
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (value) => window.elementSdk.setConfig({ primary_color: value })
+            },
+            {
+              get: () => config.card_color || defaultConfig.card_color,
+              set: (value) => window.elementSdk.setConfig({ card_color: value })
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => window.elementSdk.setConfig({ text_color: value })
+            },
+            {
+              get: () => config.accent_color || defaultConfig.accent_color,
+              set: (value) => window.elementSdk.setConfig({ accent_color: value })
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => window.elementSdk.setConfig({ font_family: value })
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => window.elementSdk.setConfig({ font_size: value })
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['app_title', config.app_title || defaultConfig.app_title],
+          ['welcome_text', config.welcome_text || defaultConfig.welcome_text]
+        ])
+      });
+    } else {
+      onConfigChange(defaultConfig);
+    }
+
+    // PWA Installation Logic
+    let deferredPrompt = null;
+    const installPrompt = document.getElementById('install-prompt');
+    const installBtn = document.getElementById('install-btn');
+    const dismissBtn = document.getElementById('dismiss-btn');
+    const toast = document.getElementById('toast');
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('animate-bounce-in');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('animate-bounce-in');
+      }, 3000);
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      
+      const isInstalled = sessionStorage.getItem('pwa-installed') === 'true';
+      if (!isInstalled) {
+        setTimeout(() => {
+          installPrompt.classList.remove('hidden');
+          installPrompt.classList.add('animate-slide-down');
+        }, 2000);
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      showToast(' Aplikasi berhasil dipasang!');
+      sessionStorage.setItem('pwa-installed', 'true');
+      deferredPrompt = null;
+      installPrompt.classList.add('hidden');
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        
+        if (outcome === 'accepted') {
+          showToast(' Aplikasi sedang dipasang...');
+        } else {
+          showToast(' Dipahami, tanyakan lagi nanti');
+        }
+        
+        deferredPrompt = null;
+        installPrompt.classList.add('hidden');
+      }
+    });
+
+    dismissBtn.addEventListener('click', () => {
+      installPrompt.classList.add('hidden');
+      sessionStorage.setItem('pwa-dismissed', 'true');
+    });
+
+    if (sessionStorage.getItem('pwa-dismissed')) {
+      setTimeout(() => {
+        installPrompt.classList.add('hidden');
+      }, 500);
+    }
+
+    function updateOnlineStatus() {
+      if (navigator.onLine) {
+        showToast(' Terhubung ke internet');
+      } else {
+        showToast(' Mode offline - akses data yang disimpan');
+      }
+    }
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9dabfc3d51fa4c64',t:'MTc3MzI0NzA2My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
